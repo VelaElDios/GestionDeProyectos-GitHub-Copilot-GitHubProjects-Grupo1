@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo · Mi biblioteca de películas y series</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="contenedor">
+            <h1>Mi biblioteca</h1>
+            <p class="subtitulo">Las películas y series que has visto, las que tienes pendientes y lo que opinas de ellas.</p>
+            <nav class="navegacion" aria-label="Principal">
+                <a href="index.html">Géneros</a>
+                <a href="catalogo.html" aria-current="page">Catálogo</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="panel" aria-labelledby="titulo-catalogo">
+            <h2 id="titulo-catalogo">Catálogo</h2>
+            <p class="ayuda">Todas las películas y series disponibles.</p>
+
+            <p id="catalogo-vacio" class="ayuda oculto">Todavía no hay títulos. Añade el primero.</p>
+            <div id="tabla-contenedor" class="tabla-contenedor oculto">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Título</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Año</th>
+                            <th scope="col">Género</th>
+                            <th scope="col">Duración / Temporadas</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-titulos" aria-live="polite"></tbody>
+                </table>
+            </div>
+            <p id="mensaje-lista" class="mensaje" role="status"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="titulo-formulario">
+            <h2 id="titulo-formulario">Añadir título</h2>
+
+            <form id="form-titulo" class="formulario" novalidate>
+                <div class="rejilla">
+                    <div class="campo">
+                        <label for="nombre-titulo">Título</label>
+                        <input id="nombre-titulo" name="nombre" type="text" maxlength="100"
+                               placeholder="Por ejemplo, Alien" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="tipo-titulo">Tipo</label>
+                        <select id="tipo-titulo" name="tipo">
+                            <option value="PELICULA">Película</option>
+                            <option value="SERIE">Serie</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="anio-titulo">Año</label>
+                        <input id="anio-titulo" name="anio" type="number" min="1888"
+                               placeholder="Por ejemplo, 1979">
+                    </div>
+                    <div class="campo">
+                        <label for="genero-titulo">Género</label>
+                        <select id="genero-titulo" name="genero">
+                            <option value="">Elige un género</option>
+                        </select>
+                    </div>
+                    <div class="campo" id="campo-duracion">
+                        <label for="duracion-titulo">Duración (minutos)</label>
+                        <input id="duracion-titulo" name="duracion" type="number" min="1"
+                               placeholder="Por ejemplo, 117">
+                    </div>
+                    <div class="campo oculto" id="campo-temporadas">
+                        <label for="temporadas-titulo">Temporadas</label>
+                        <input id="temporadas-titulo" name="temporadas" type="number" min="1"
+                               placeholder="Por ejemplo, 5">
+                    </div>
+                </div>
+                <div class="fila">
+                    <button type="submit" id="boton-guardar">Guardar título</button>
+                    <button type="button" id="boton-cancelar" class="secundario oculto">Cancelar</button>
+                </div>
+                <p id="mensaje-titulo" class="mensaje" role="status"></p>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/catalogo.js"></script>
+</body>
+</html>
