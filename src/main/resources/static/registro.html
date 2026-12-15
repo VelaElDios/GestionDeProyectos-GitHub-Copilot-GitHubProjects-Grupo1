@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crear cuenta - Mi biblioteca</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="contenedor">
+            <h1>Mi biblioteca</h1>
+            <p class="subtitulo">Crea una cuenta para guardar tu biblioteca.</p>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="panel panel-cuenta" aria-labelledby="titulo-registro">
+            <h2 id="titulo-registro">Crear cuenta</h2>
+            <form id="form-registro" class="formulario formulario-cuenta" novalidate>
+                <label for="nombre-usuario">Nombre de usuario</label>
+                <input id="nombre-usuario" name="nombreUsuario" type="text"
+                       autocomplete="username" required>
+                <p class="ayuda">Entre 3 y 20 caracteres, sin espacios.</p>
+
+                <label for="contrasena">Contraseña</label>
+                <input id="contrasena" name="contrasena" type="password"
+                       autocomplete="new-password" required>
+                <p class="ayuda">Debe tener entre 8 y 72 caracteres.</p>
+
+                <button type="submit">Crear cuenta</button>
+                <p id="mensaje-registro" class="mensaje" role="alert"></p>
+            </form>
+            <p>¿Ya tienes una cuenta? <a href="login.html">Inicia sesión</a>.</p>
+        </section>
+    </main>
+
+    <script src="js/registro.js"></script>
+</body>
+</html>
