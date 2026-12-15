@@ -3,6 +3,7 @@ package es.uclm.esiiab.gps.biblioteca.genero;
 import java.util.List;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
  * Así, lo que añadáis se conserva entre arranques.
  */
 @Component
+@Order(1)
 public class DatosInicialesGeneros implements CommandLineRunner {
 
     private static final List<String> GENEROS = List.of(

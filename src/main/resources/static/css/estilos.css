@@ -158,3 +158,117 @@ button:focus-visible {
 .mensaje.exito {
     color: var(--color-exito);
 }
+
+/* Navegación entre páginas */
+.navegacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.navegacion a {
+    color: #d5d8e6;
+    text-decoration: none;
+    font-weight: 600;
+    padding-bottom: 0.15rem;
+    border-bottom: 3px solid transparent;
+}
+
+.navegacion a:hover,
+.navegacion a[aria-current="page"] {
+    color: #fff;
+    border-bottom-color: var(--color-realce);
+}
+
+.navegacion a:focus-visible {
+    outline: 3px solid var(--color-realce);
+    outline-offset: 2px;
+}
+
+/* Formularios con varios campos */
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.campo label {
+    margin-bottom: 0.3rem;
+}
+
+.campo input,
+.campo select {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font: inherit;
+    border: 1px solid #c4c8d8;
+    border-radius: var(--radio);
+    background: #fff;
+    color: inherit;
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible {
+    outline: 3px solid var(--color-realce);
+    outline-offset: 2px;
+}
+
+.oculto {
+    display: none;
+}
+
+button.secundario {
+    color: var(--color-texto);
+    background: #eceef5;
+}
+
+button.secundario:hover {
+    background: #dcdfec;
+}
+
+button.peligro {
+    background: var(--color-error);
+}
+
+button.peligro:hover {
+    background: #8c1d17;
+}
+
+/* Tablas */
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+table.tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.tabla th,
+table.tabla td {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid #e1e3ec;
+    vertical-align: middle;
+}
+
+table.tabla th {
+    font-size: 0.9rem;
+    color: var(--color-texto-suave);
+}
+
+table.tabla td.acciones {
+    white-space: nowrap;
+}
+
+table.tabla td.acciones button {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.9rem;
+    margin-right: 0.25rem;
+}
+
+table.tabla tr.nuevo td {
+    background: #fbf1d6;
+}
