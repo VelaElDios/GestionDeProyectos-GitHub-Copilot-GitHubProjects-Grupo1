@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi biblioteca · Mi biblioteca de películas y series</title>
+    <link rel="stylesheet" href="css/estilos.css?v=3">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="contenedor">
+            <h1>Mi biblioteca</h1>
+            <p class="subtitulo">Tus películas y series marcadas.</p>
+            <div id="sesion-usuario" class="sesion-usuario" aria-live="polite"></div>
+            <nav class="navegacion" aria-label="Principal">
+                <a href="index.html">Géneros</a>
+                <a href="catalogo.html">Catálogo</a>
+                <a href="mi-biblioteca.html" aria-current="page">Mi biblioteca</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="panel" aria-labelledby="titulo-biblioteca">
+            <h2 id="titulo-biblioteca">Mi biblioteca</h2>
+            <p id="biblioteca-vacia" class="ayuda oculto">
+                Todavía no has marcado ningún título. Búscalos en el Catálogo.
+            </p>
+            <div id="tabla-biblioteca-contenedor" class="tabla-contenedor oculto">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Título</th>
+                            <th scope="col">Mi estado</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Año</th>
+                            <th scope="col">Género</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-biblioteca" aria-live="polite"></tbody>
+                </table>
+            </div>
+            <p id="mensaje-biblioteca" class="mensaje" role="status"></p>
+        </section>
+    </main>
+
+    <script src="js/sesion.js"></script>
+    <script src="js/estado-biblioteca.js"></script>
+    <script src="js/mi-biblioteca.js"></script>
+</body>
+</html>
