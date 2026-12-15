@@ -89,15 +89,21 @@ Además, GitHub ejecuta los tests automáticamente en cada pull request (pestañ
 ```
 src/main/java/es/uclm/esiiab/gps/biblioteca/
 ├── BibliotecaApplication.java      punto de entrada
-└── genero/                         funcionalidad de ejemplo (patrón a seguir)
+├── genero/                         funcionalidad de ejemplo (patrón a seguir)
     ├── Genero.java                 entidad (tabla de la base de datos)
     ├── GeneroRepository.java       acceso a datos
     ├── GeneroService.java          reglas de negocio
     ├── GeneroController.java       API REST (/api/generos)
     └── DatosInicialesGeneros.java  datos de ejemplo (solo si la tabla está vacía)
+└── usuario/                        registro e inicio de sesión con sesión HTTP
+    ├── Usuario.java                usuario y credenciales cifradas
+    ├── UsuarioRepository.java      acceso a datos
+    ├── UsuarioService.java         validaciones, registro y autenticación
+    ├── UsuarioController.java      API REST (/api/usuarios y /api/sesion)
+    └── UsuarioConfiguration.java   codificador de contraseñas BCrypt
 src/main/resources/
 ├── application.properties          configuración
-└── static/                         front: index.html, css/, js/
+└── static/                         front: index.html, login.html, registro.html, css/, js/
 src/test/java/...                   tests
 .github/
 ├── copilot-instructions.md         normas que sigue el agente de Copilot

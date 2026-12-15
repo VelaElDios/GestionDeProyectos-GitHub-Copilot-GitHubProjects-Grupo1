@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión - Mi biblioteca</title>
+    <link rel="stylesheet" href="css/estilos.css?v=3">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="contenedor">
+            <h1>Mi biblioteca</h1>
+            <p class="subtitulo">Inicia sesión para acceder a tu biblioteca.</p>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <section class="panel panel-cuenta" aria-labelledby="titulo-login">
+            <h2 id="titulo-login">Iniciar sesión</h2>
+            <form id="form-login" class="formulario formulario-cuenta" novalidate>
+                <label for="nombre-usuario">Nombre de usuario</label>
+                <input id="nombre-usuario" name="nombreUsuario" type="text"
+                       minlength="3" maxlength="20" autocomplete="username" required>
+
+                <label for="contrasena">Contraseña</label>
+                <input id="contrasena" name="contrasena" type="password"
+                       maxlength="72" autocomplete="current-password" required>
+
+                <button type="submit">Entrar</button>
+                <p id="mensaje-login" class="mensaje" role="alert"></p>
+            </form>
+            <p>¿Todavía no tienes cuenta? <a href="registro.html">Regístrate</a>.</p>
+        </section>
+    </main>
+
+    <script src="js/login.js"></script>
+</body>
+</html>
