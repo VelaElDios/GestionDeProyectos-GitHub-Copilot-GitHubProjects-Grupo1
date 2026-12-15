@@ -131,11 +131,8 @@ body {
 
 input[type="text"],
 input[type="password"] {
-    display: block;
     flex: 1 1 14rem;
     padding: 0.55rem 0.75rem;
-    margin: 0 0 1rem;
-    width: 100%;
     font: inherit;
     border: 1px solid #c4c8d8;
     border-radius: var(--radio);
@@ -153,8 +150,10 @@ input[type="password"] {
 
 .formulario-cuenta input[type="text"],
 .formulario-cuenta input[type="password"] {
+    display: block;
+    margin: 0 0 1rem;
+    width: 100%;
     background: var(--color-superficie);
-    margin-bottom: 1rem;
 }
 
 form a,
