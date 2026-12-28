@@ -67,6 +67,62 @@ class TituloControllerTest {
     }
 
     @Test
+    void buscaPorTextoSinDistinguirMayusculas() throws Exception {
+        mockMvc.perform(get("/api/titulos").param("texto", "ALI"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nombre").value("Alien"));
+    }
+
+    @Test
+    void trataLosComodinesComoTextoNormal() throws Exception {
+        mockMvc.perform(get("/api/titulos").param("texto", "%"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void filtraPorGenero() throws Exception {
+        mockMvc.perform(get("/api/titulos").param("generoId", generoId("Drama").toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nombre").value("Breaking Bad"));
+    }
+
+    @Test
+    void filtraPorAnio() throws Exception {
+        mockMvc.perform(get("/api/titulos").param("anio", "2008"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nombre").value("Breaking Bad"));
+    }
+
+    @Test
+    void combinaTodosLosFiltros() throws Exception {
+        mockMvc.perform(get("/api/titulos")
+                        .param("texto", "bad")
+                        .param("generoId", generoId("Drama").toString())
+                        .param("anio", "2008"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nombre").value("Breaking Bad"));
+    }
+
+    @Test
+    void devuelveListaVaciaSiNadaCoincide() throws Exception {
+        mockMvc.perform(get("/api/titulos").param("texto", "ali").param("anio", "2008"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void rechazaUnAnioNoNumerico() throws Exception {
+        mockMvc.perform(get("/api/titulos").param("anio", "dosmil"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("El año debe ser un número."));
+    }
+
+    @Test
     void obtieneUnTitulo() throws Exception {
         mockMvc.perform(get("/api/titulos/" + idDe("Breaking Bad")))
                 .andExpect(status().isOk())
