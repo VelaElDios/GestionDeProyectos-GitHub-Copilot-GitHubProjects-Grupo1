@@ -3,6 +3,7 @@ package es.uclm.esiiab.gps.biblioteca.titulo;
 import java.time.Year;
 import java.util.List;
 
+import es.uclm.esiiab.gps.biblioteca.entrada.EntradaBibliotecaRepository;
 import es.uclm.esiiab.gps.biblioteca.genero.Genero;
 import es.uclm.esiiab.gps.biblioteca.genero.GeneroRepository;
 import org.springframework.stereotype.Service;
@@ -23,10 +24,13 @@ public class TituloService {
 
     private final TituloRepository repositorio;
     private final GeneroRepository repositorioGeneros;
+    private final EntradaBibliotecaRepository repositorioEntradas;
 
-    public TituloService(TituloRepository repositorio, GeneroRepository repositorioGeneros) {
+    public TituloService(TituloRepository repositorio, GeneroRepository repositorioGeneros,
+                         EntradaBibliotecaRepository repositorioEntradas) {
         this.repositorio = repositorio;
         this.repositorioGeneros = repositorioGeneros;
+        this.repositorioEntradas = repositorioEntradas;
     }
 
     @Transactional(readOnly = true)
@@ -65,7 +69,9 @@ public class TituloService {
 
     @Transactional
     public void eliminar(Long id) {
-        repositorio.delete(obtener(id));
+        Titulo titulo = obtener(id);
+        repositorioEntradas.deleteByTituloId(id);
+        repositorio.delete(titulo);
     }
 
     /** Valida los datos y devuelve el nombre ya recortado. */

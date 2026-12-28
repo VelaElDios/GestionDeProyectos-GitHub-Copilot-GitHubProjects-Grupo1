@@ -26,6 +26,7 @@ const mensajeFormulario = document.getElementById("mensaje-titulo");
 // Id del título que se está editando (null = se está añadiendo uno nuevo).
 let idEnEdicion = null;
 let titulosActuales = [];
+let estadosPorTitulo = new Map();
 
 function mostrarMensaje(elemento, texto, tipo) {
     elemento.textContent = texto;
@@ -81,6 +82,16 @@ function pintarTitulos(titulos, idNuevo) {
         fila.appendChild(celda(titulo.genero.nombre));
         fila.appendChild(celda(textoDuracion(titulo)));
 
+        const estado = document.createElement("td");
+        estado.appendChild(crearControlEstado(titulo, estadosPorTitulo.get(titulo.id) || "", mensaje => {
+            if (mensaje === "") {
+                estadosPorTitulo.delete(titulo.id);
+            } else {
+                estadosPorTitulo.set(titulo.id, mensaje);
+            }
+        }, (texto, tipo) => mostrarMensaje(mensajeLista, texto, tipo)));
+        fila.appendChild(estado);
+
         const acciones = document.createElement("td");
         acciones.className = "acciones";
 
@@ -107,17 +118,25 @@ function pintarTitulos(titulos, idNuevo) {
 
 async function cargarTitulos(idNuevo) {
     try {
-        const { ok, datos } = await llamar(API_TITULOS);
-        if (!ok) {
+        const [respuestaTitulos, respuestaBiblioteca] = await Promise.all([
+            llamar(API_TITULOS),
+            llamar("/api/biblioteca")
+        ]);
+        if (!respuestaTitulos.ok) {
             throw new Error("Error de la API");
         }
-        pintarTitulos(datos, idNuevo);
+        if (!respuestaBiblioteca.ok) {
+            throw new Error((respuestaBiblioteca.datos && respuestaBiblioteca.datos.error)
+                || "No se ha podido cargar tu biblioteca.");
+        }
+        estadosPorTitulo = new Map(respuestaBiblioteca.datos.map(entrada => [entrada.titulo.id, entrada.estado]));
+        pintarTitulos(respuestaTitulos.datos, idNuevo);
     } catch (e) {
         cuerpoTabla.innerHTML = "";
         contenedorTabla.classList.add("oculto");
         avisoVacio.classList.add("oculto");
         mostrarMensaje(mensajeLista,
-            "No se han podido cargar los títulos. Comprueba que la aplicación está arrancada.", "error");
+            e.message || "No se han podido cargar los títulos. Comprueba que la aplicación está arrancada.", "error");
     }
 }
 
