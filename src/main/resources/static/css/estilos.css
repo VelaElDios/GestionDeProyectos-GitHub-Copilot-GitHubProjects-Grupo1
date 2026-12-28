@@ -308,3 +308,7 @@ table.tabla td.acciones button {
 table.tabla tr.nuevo td {
     background: #fbf1d6;
 }
+
+#form-busqueda {
+    margin-bottom: 1rem;
+}
