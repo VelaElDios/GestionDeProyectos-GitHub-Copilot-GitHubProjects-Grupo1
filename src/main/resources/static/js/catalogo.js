@@ -23,10 +23,19 @@ const botonGuardar = document.getElementById("boton-guardar");
 const botonCancelar = document.getElementById("boton-cancelar");
 const mensajeFormulario = document.getElementById("mensaje-titulo");
 
+const formularioBusqueda = document.getElementById("form-busqueda");
+const campoBuscarTexto = document.getElementById("buscar-texto");
+const campoBuscarGenero = document.getElementById("buscar-genero");
+const campoBuscarAnio = document.getElementById("buscar-anio");
+const botonLimpiar = document.getElementById("boton-limpiar");
+const avisoSinResultados = document.getElementById("busqueda-sin-resultados");
+
 // Id del título que se está editando (null = se está añadiendo uno nuevo).
 let idEnEdicion = null;
 let titulosActuales = [];
 let estadosPorTitulo = new Map();
+// Filtros de la última búsqueda; se mantienen al añadir, editar o borrar.
+let filtros = new URLSearchParams();
 
 function mostrarMensaje(elemento, texto, tipo) {
     elemento.textContent = texto;
@@ -69,7 +78,9 @@ function pintarTitulos(titulos, idNuevo) {
     cuerpoTabla.innerHTML = "";
     const hayTitulos = titulos.length > 0;
     contenedorTabla.classList.toggle("oculto", !hayTitulos);
-    avisoVacio.classList.toggle("oculto", hayTitulos);
+    const hayFiltros = filtros.toString() !== "";
+    avisoVacio.classList.toggle("oculto", hayTitulos || hayFiltros);
+    avisoSinResultados.classList.toggle("oculto", hayTitulos || !hayFiltros);
 
     for (const titulo of titulos) {
         const fila = document.createElement("tr");
@@ -119,7 +130,7 @@ function pintarTitulos(titulos, idNuevo) {
 async function cargarTitulos(idNuevo) {
     try {
         const [respuestaTitulos, respuestaBiblioteca] = await Promise.all([
-            llamar(API_TITULOS),
+            llamar(filtros.toString() === "" ? API_TITULOS : API_TITULOS + "?" + filtros),
             llamar("/api/biblioteca")
         ]);
         if (!respuestaTitulos.ok) {
@@ -135,6 +146,7 @@ async function cargarTitulos(idNuevo) {
         cuerpoTabla.innerHTML = "";
         contenedorTabla.classList.add("oculto");
         avisoVacio.classList.add("oculto");
+        avisoSinResultados.classList.add("oculto");
         mostrarMensaje(mensajeLista,
             e.message || "No se han podido cargar los títulos. Comprueba que la aplicación está arrancada.", "error");
     }
@@ -151,6 +163,7 @@ async function cargarGeneros() {
             opcion.value = genero.id;
             opcion.textContent = genero.nombre;
             campoGenero.appendChild(opcion);
+            campoBuscarGenero.appendChild(opcion.cloneNode(true));
         }
     } catch (e) {
         mostrarMensaje(mensajeFormulario, "No se han podido cargar los géneros.", "error");
@@ -252,6 +265,36 @@ formulario.addEventListener("submit", async (evento) => {
     } catch (e) {
         mostrarMensaje(mensajeFormulario, "No se ha podido conectar con la aplicación.", "error");
     }
+});
+
+formularioBusqueda.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const anio = campoBuscarAnio.value.trim();
+    if (anio !== "" && !/^\d{1,9}$/.test(anio)) {
+        mostrarMensaje(mensajeLista, "El año debe ser un número.", "error");
+        return;
+    }
+    const nuevos = new URLSearchParams();
+    const texto = campoBuscarTexto.value.trim();
+    if (texto !== "") {
+        nuevos.set("texto", texto);
+    }
+    if (campoBuscarGenero.value !== "") {
+        nuevos.set("generoId", campoBuscarGenero.value);
+    }
+    if (anio !== "") {
+        nuevos.set("anio", anio);
+    }
+    filtros = nuevos;
+    mostrarMensaje(mensajeLista, "");
+    await cargarTitulos();
+});
+
+botonLimpiar.addEventListener("click", async () => {
+    formularioBusqueda.reset();
+    filtros = new URLSearchParams();
+    mostrarMensaje(mensajeLista, "");
+    await cargarTitulos();
 });
 
 botonCancelar.addEventListener("click", () => {

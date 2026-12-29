@@ -2,6 +2,7 @@ package es.uclm.esiiab.gps.biblioteca.titulo;
 
 import java.time.Year;
 import java.util.List;
+import java.util.Locale;
 
 import es.uclm.esiiab.gps.biblioteca.entrada.EntradaBibliotecaRepository;
 import es.uclm.esiiab.gps.biblioteca.genero.Genero;
@@ -34,8 +35,8 @@ public class TituloService {
     }
 
     @Transactional(readOnly = true)
-    public List<Titulo> listar() {
-        return repositorio.findAllByOrderByNombreAsc();
+    public List<Titulo> buscar(String texto, Long generoId, String anio) {
+        return repositorio.buscar(patron(texto), generoId, anioBuscado(anio));
     }
 
     @Transactional(readOnly = true)
@@ -72,6 +73,29 @@ public class TituloService {
         Titulo titulo = obtener(id);
         repositorioEntradas.deleteByTituloId(id);
         repositorio.delete(titulo);
+    }
+
+    /** Convierte el texto buscado en un patrón LIKE, tratando % y _ como caracteres normales. */
+    private String patron(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        String literal = texto.strip().toLowerCase(Locale.ROOT)
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
+        return "%" + literal + "%";
+    }
+
+    private Integer anioBuscado(String anio) {
+        if (anio == null || anio.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(anio.strip());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("El año debe ser un número.");
+        }
     }
 
     /** Valida los datos y devuelve el nombre ya recortado. */

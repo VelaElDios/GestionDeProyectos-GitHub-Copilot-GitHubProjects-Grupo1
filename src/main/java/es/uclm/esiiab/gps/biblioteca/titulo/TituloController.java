@@ -14,11 +14,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * API REST del catálogo de películas y series.
- *   GET    /api/titulos        lista los títulos ordenados por nombre
+ *   GET    /api/titulos        lista los títulos ordenados por nombre; filtros opcionales
+ *                              y combinables: ?texto=&generoId=&anio=
  *   GET    /api/titulos/{id}   devuelve un título
  *   POST   /api/titulos        crea un título
  *   PUT    /api/titulos/{id}   edita un título
@@ -36,8 +38,10 @@ public class TituloController {
     }
 
     @GetMapping
-    public List<Titulo> listar() {
-        return servicio.listar();
+    public List<Titulo> listar(@RequestParam(required = false) String texto,
+                               @RequestParam(required = false) Long generoId,
+                               @RequestParam(required = false) String anio) {
+        return servicio.buscar(texto, generoId, anio);
     }
 
     @GetMapping("/{id}")

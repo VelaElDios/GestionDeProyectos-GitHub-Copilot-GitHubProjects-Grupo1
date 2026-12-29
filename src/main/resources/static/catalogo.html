@@ -25,7 +25,31 @@
             <h2 id="titulo-catalogo">Catálogo</h2>
             <p class="ayuda">Todas las películas y series disponibles.</p>
 
+            <form id="form-busqueda" class="formulario" novalidate>
+                <div class="rejilla">
+                    <div class="campo">
+                        <label for="buscar-texto">Buscar por título</label>
+                        <input id="buscar-texto" name="texto" type="text" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="buscar-genero">Género</label>
+                        <select id="buscar-genero" name="generoId">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="buscar-anio">Año</label>
+                        <input id="buscar-anio" name="anio" type="text" inputmode="numeric" autocomplete="off">
+                    </div>
+                </div>
+                <div class="fila">
+                    <button type="submit">Buscar</button>
+                    <button type="button" id="boton-limpiar" class="secundario">Limpiar</button>
+                </div>
+            </form>
+
             <p id="catalogo-vacio" class="ayuda oculto">Todavía no hay títulos. Añade el primero.</p>
+            <p id="busqueda-sin-resultados" class="ayuda oculto">Ningún título coincide con la búsqueda.</p>
             <div id="tabla-contenedor" class="tabla-contenedor oculto">
                 <table class="tabla">
                     <thead>
