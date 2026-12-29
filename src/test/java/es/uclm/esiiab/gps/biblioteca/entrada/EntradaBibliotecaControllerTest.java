@@ -43,6 +43,132 @@ class EntradaBibliotecaControllerTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/biblioteca/1"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/biblioteca/1/valoracion")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":5}"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/biblioteca/1/valoracion"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void guardaActualizaYEliminaUnaValoracionSinDuplicarLaEntrada() throws Exception {
+        MockHttpSession sesion = crearSesion("ana");
+        Long alienId = idDe("Alien");
+        guardar(sesion, alienId, "PENDIENTE");
+
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":4,\"resena\":\"Muy buena\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.puntuacion").value(4))
+                .andExpect(jsonPath("$.resena").value("Muy buena"))
+                .andExpect(jsonPath("$.estado").value("PENDIENTE"));
+
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":5,\"resena\":\"Excelente\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.puntuacion").value(5))
+                .andExpect(jsonPath("$.resena").value("Excelente"));
+
+        mockMvc.perform(get("/api/biblioteca").session(sesion))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].puntuacion").value(5))
+                .andExpect(jsonPath("$[0].resena").value("Excelente"));
+
+        mockMvc.perform(delete("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/biblioteca").session(sesion))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].puntuacion").doesNotExist())
+                .andExpect(jsonPath("$[0].resena").doesNotExist());
+    }
+
+    @Test
+    void conservaLaValoracionAlModificarElEstado() throws Exception {
+        MockHttpSession sesion = crearSesion("ana");
+        Long alienId = idDe("Alien");
+        guardar(sesion, alienId, "PENDIENTE");
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":3,\"resena\":\"Repetible\"}"))
+                .andExpect(status().isOk());
+
+        guardar(sesion, alienId, "VISTO");
+
+        mockMvc.perform(get("/api/biblioteca").session(sesion))
+                .andExpect(jsonPath("$[0].estado").value("VISTO"))
+                .andExpect(jsonPath("$[0].puntuacion").value(3))
+                .andExpect(jsonPath("$[0].resena").value("Repetible"));
+    }
+
+    @Test
+    void validaPuntuacionYResena() throws Exception {
+        MockHttpSession sesion = crearSesion("ana");
+        Long alienId = idDe("Alien");
+        guardar(sesion, alienId, "VISTO");
+
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":null,\"resena\":\"Prueba\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("La puntuación es obligatoria."));
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":0,\"resena\":\"Prueba\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("La puntuación debe estar entre 1 y 5."));
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":6,\"resena\":\"Prueba\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("La puntuación debe estar entre 1 y 5."));
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":5,\"resena\":\"" + "x".repeat(281) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("La reseña no puede superar los 280 caracteres."));
+
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":5}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.puntuacion").value(5))
+                .andExpect(jsonPath("$.resena").doesNotExist());
+    }
+
+    @Test
+    void impideValorarTitulosFueraDeLaBibliotecaPersonal() throws Exception {
+        MockHttpSession ana = crearSesion("ana");
+        MockHttpSession luis = crearSesion("luis");
+        Long alienId = idDe("Alien");
+        guardar(ana, alienId, "VISTO");
+
+        mockMvc.perform(put("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(luis)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"puntuacion\":5,\"resena\":\"Ajena\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("El título no está en tu biblioteca personal."));
+
+        mockMvc.perform(delete("/api/biblioteca/" + alienId + "/valoracion")
+                        .session(luis))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("El título no está en tu biblioteca personal."));
+
+        mockMvc.perform(get("/api/biblioteca").session(ana))
+                .andExpect(jsonPath("$[0].puntuacion").doesNotExist());
     }
 
     @Test

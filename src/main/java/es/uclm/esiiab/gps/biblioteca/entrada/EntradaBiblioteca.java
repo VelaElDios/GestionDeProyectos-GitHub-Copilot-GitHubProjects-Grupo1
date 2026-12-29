@@ -39,6 +39,12 @@ public class EntradaBiblioteca {
     @Column(nullable = false)
     private LocalDateTime fechaActualizacion;
 
+    @Column
+    private Integer puntuacion;
+
+    @Column(length = 280)
+    private String resena;
+
     protected EntradaBiblioteca() {
         // Constructor vacío requerido por JPA
     }
@@ -53,6 +59,16 @@ public class EntradaBiblioteca {
     public void actualizarEstado(EstadoVisionado estado) {
         this.estado = estado;
         this.fechaActualizacion = LocalDateTime.now();
+    }
+
+    public void actualizarValoracion(Integer puntuacion, String resena) {
+        this.puntuacion = puntuacion;
+        this.resena = resena;
+    }
+
+    public void eliminarValoracion() {
+        this.puntuacion = null;
+        this.resena = null;
     }
 
     public Long getId() {
@@ -73,5 +89,13 @@ public class EntradaBiblioteca {
 
     public LocalDateTime getFechaActualizacion() {
         return fechaActualizacion;
+    }
+
+    public Integer getPuntuacion() {
+        return puntuacion;
+    }
+
+    public String getResena() {
+        return resena;
     }
 }

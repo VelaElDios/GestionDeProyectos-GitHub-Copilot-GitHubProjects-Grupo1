@@ -53,6 +53,22 @@ public class EntradaBibliotecaController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/{tituloId}/valoracion")
+    public EntradaBibliotecaRespuesta guardarValoracion(@PathVariable Long tituloId,
+                                                         @RequestBody Valoracion valoracion,
+                                                         HttpServletRequest peticion) {
+        EntradaBiblioteca entrada = servicio.guardarValoracion(usuarioId(peticion), tituloId,
+                valoracion.puntuacion(), valoracion.resena());
+        return EntradaBibliotecaRespuesta.desde(entrada);
+    }
+
+    @DeleteMapping("/{tituloId}/valoracion")
+    public ResponseEntity<Void> eliminarValoracion(@PathVariable Long tituloId,
+                                                    HttpServletRequest peticion) {
+        servicio.eliminarValoracion(usuarioId(peticion), tituloId);
+        return ResponseEntity.noContent().build();
+    }
+
     @ExceptionHandler(SesionBibliotecaNoIniciadaException.class)
     public ResponseEntity<Map<String, String>> sesionNoIniciada(SesionBibliotecaNoIniciadaException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
@@ -85,11 +101,16 @@ public class EntradaBibliotecaController {
     public record ActualizarEstado(EstadoVisionado estado) {
     }
 
+    public record Valoracion(Integer puntuacion, String resena) {
+    }
+
     public record EntradaBibliotecaRespuesta(Long id, EstadoVisionado estado,
-                                             LocalDateTime fechaActualizacion, Titulo titulo) {
+                                             LocalDateTime fechaActualizacion, Titulo titulo,
+                                             Integer puntuacion, String resena) {
         static EntradaBibliotecaRespuesta desde(EntradaBiblioteca entrada) {
             return new EntradaBibliotecaRespuesta(entrada.getId(), entrada.getEstado(),
-                    entrada.getFechaActualizacion(), entrada.getTitulo());
+                    entrada.getFechaActualizacion(), entrada.getTitulo(),
+                    entrada.getPuntuacion(), entrada.getResena());
         }
     }
 }
