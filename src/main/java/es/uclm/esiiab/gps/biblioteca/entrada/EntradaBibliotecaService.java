@@ -55,6 +55,48 @@ public class EntradaBibliotecaService {
                 .ifPresent(repositorio::delete);
     }
 
+    @Transactional
+    public EntradaBiblioteca guardarValoracion(Long usuarioId, Long tituloId,
+                                                Integer puntuacion, String resena) {
+        usuario(usuarioId);
+        repositorioTitulos.findById(tituloId)
+                .orElseThrow(TituloNoEncontradoException::new);
+        EntradaBiblioteca entrada = repositorio.findByUsuario_IdAndTitulo_Id(usuarioId, tituloId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El título no está en tu biblioteca personal."));
+
+        if (puntuacion == null) {
+            throw new IllegalArgumentException("La puntuación es obligatoria.");
+        }
+        if (puntuacion < 1 || puntuacion > 5) {
+            throw new IllegalArgumentException("La puntuación debe estar entre 1 y 5.");
+        }
+
+        String resenaNormalizada = resena == null ? null : resena.trim();
+        if (resenaNormalizada != null && resenaNormalizada.isEmpty()) {
+            resenaNormalizada = null;
+        }
+        if (resenaNormalizada != null && resenaNormalizada.length() > 280) {
+            throw new IllegalArgumentException(
+                    "La reseña no puede superar los 280 caracteres.");
+        }
+
+        entrada.actualizarValoracion(puntuacion, resenaNormalizada);
+        return repositorio.save(entrada);
+    }
+
+    @Transactional
+    public void eliminarValoracion(Long usuarioId, Long tituloId) {
+        usuario(usuarioId);
+        repositorioTitulos.findById(tituloId)
+                .orElseThrow(TituloNoEncontradoException::new);
+        EntradaBiblioteca entrada = repositorio.findByUsuario_IdAndTitulo_Id(usuarioId, tituloId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El título no está en tu biblioteca personal."));
+        entrada.eliminarValoracion();
+        repositorio.save(entrada);
+    }
+
     private Usuario usuario(Long usuarioId) {
         return repositorioUsuarios.findById(usuarioId)
                 .orElseThrow(SesionBibliotecaNoIniciadaException::new);

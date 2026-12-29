@@ -309,6 +309,44 @@ table.tabla tr.nuevo td {
     background: #fbf1d6;
 }
 
+.valoracion {
+    min-width: 18rem;
+    display: grid;
+    gap: 0.45rem;
+}
+
+.valoracion select,
+.valoracion textarea {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font: inherit;
+    border: 1px solid #c4c8d8;
+    border-radius: var(--radio);
+    background: #fff;
+    color: inherit;
+}
+
+.valoracion textarea {
+    resize: vertical;
+}
+
+.valoracion select:focus-visible,
+.valoracion textarea:focus-visible {
+    outline: 3px solid var(--color-realce);
+    outline-offset: 2px;
+}
+
+.contador-resena {
+    color: var(--color-texto-suave);
+    text-align: right;
+}
+
+.acciones-valoracion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
 #form-busqueda {
     margin-bottom: 1rem;
 }
